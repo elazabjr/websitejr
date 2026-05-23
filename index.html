@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+  <div class="toast" id="toast"><div class="toast-inner"><div class="toast-dot"></div><span id="toast-msg"></span></div></div>
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+
+<!-- CART -->
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <h3>CART <span style="color:var(--red);font-size:0.9rem;font-family:'Barlow Condensed',sans-serif;vertical-align:middle" id="cartHeaderCount">(0)</span></h3>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty"><div class="cart-empty-icon">🛒</div><p>Your cart is empty</p></div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-row"><span>Subtotal</span><span id="cartSubtotal">0 EGP</span></div>
+    <div class="cart-row"><span>Shipping</span><span>50 EGP</span></div>
+    <div class="cart-row total"><span>TOTAL</span><span id="cartTotal">0 EGP</span></div>
+    <button class="btn-checkout" onclick="openCheckout()">PROCEED TO CHECKOUT</button>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-bg" id="productModal">
+  <div class="modal" id="productModalContent">
+    <button class="modal-close" onclick="closeProductModal()">✕</button>
+    <div class="modal-gallery" id="modalGallery">
+      <img id="modalImg" src="" alt="">
+      <div class="modal-gallery-thumbs"><div class="gallery-dot active"></div></div>
+    </div>
+    <div class="modal-info">
+      <div class="modal-category" id="modalCategory"></div>
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-price" id="modalPrice"></div>
+      <div class="modal-section">
+        <label>SELECT SIZE</label>
+        <div class="size-btns">
+          <button class="size-btn" onclick="selectSize(this)">XS</button>
+          <button class="size-btn active" onclick="selectSize(this)">S</button>
+          <button class="size-btn" onclick="selectSize(this)">M</button>
+          <button class="size-btn" onclick="selectSize(this)">L</button>
+          <button class="size-btn" onclick="selectSize(this)">XL</button>
+          <button class="size-btn" onclick="selectSize(this)">XXL</button>
+        </div>
+      </div>
+      <div class="modal-section">
+        <label>COLOR</label>
+        <div class="color-btns" id="modalColors"></div>
+      </div>
+      <div class="modal-add">
+        <button class="btn-add-full" onclick="addFromModal()">ADD TO CART</button>
+      </div>
+      <div style="margin-top:1.25rem;display:flex;gap:1.5rem;padding:1rem;background:var(--black);border:1px solid rgba(192,192,192,0.07)">
+        <div style="text-align:center;flex:1"><div style="font-size:1rem;margin-bottom:0.2rem">🚚</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;letter-spacing:0.08em;color:var(--silver);text-transform:uppercase">Free delivery<br>+1500 EGP</div></div>
+        <div style="text-align:center;flex:1"><div style="font-size:1rem;margin-bottom:0.2rem">↩️</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;letter-spacing:0.08em;color:var(--silver);text-transform:uppercase">14-day<br>returns</div></div>
+        <div style="text-align:center;flex:1"><div style="font-size:1rem;margin-bottom:0.2rem">💵</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;letter-spacing:0.08em;color:var(--silver);text-transform:uppercase">Cash on<br>delivery</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="modal-bg" id="checkoutModal">
+  <div class="checkout-modal">
+    <button class="modal-close" onclick="closeCheckout()" style="position:absolute;top:1rem;right:1rem">✕</button>
+    <h2>CHECK<span>OUT</span></h2>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name</label><input type="text" placeholder="Ahmed Mohamed" id="ch-name"></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="01xxxxxxxxx" id="ch-phone"></div>
+    </div>
+    <div class="form-group"><label>Governorate</label>
+      <select id="ch-gov"><option>Cairo</option><option>Giza</option><option>Alexandria</option><option>Aswan</option><option>Asyut</option><option>Beheira</option><option>Beni Suef</option><option>Dakahlia</option><option>Damietta</option><option>Faiyum</option><option>Gharbia</option><option>Ismailia</option><option>Kafr el-Sheikh</option><option>Luxor</option><option>Matruh</option><option>Minya</option><option>Monufia</option><option>North Sinai</option><option>Port Said</option><option>Qalyubia</option><option>Qena</option><option>Red Sea</option><option>Sharqia</option><option>Sohag</option><option>South Sinai</option><option>Suez</option></select>
+    </div>
+    <div class="form-group"><label>Street Address</label><input type="text" placeholder="123 شارع التحرير، المعادي" id="ch-addr"></div>
+    <div class="form-group"><label>Notes</label><textarea rows="2" style="resize:none;width:100%;background:var(--black);border:1px solid rgba(192,192,192,0.15);color:white;padding:0.8rem 1rem;font-family:Barlow,sans-serif;font-size:0.88rem;outline:none" placeholder="Any delivery notes..." id="ch-notes"></textarea></div>
+    <div class="form-group">
+      <label>Payment Method</label>
+      <div class="payment-options">
+        <div class="payment-opt active" id="pay-cod" onclick="selectPayment('cod')"><h4>💵 Cash on Delivery</h4><p>Pay when you receive</p></div>
+        <div class="payment-opt" id="pay-card" onclick="selectPayment('card')"><h4>💳 Credit Card</h4><p>Visa / Mastercard</p></div>
+      </div>
+    </div>
+    <div class="order-summary">
+      <h3>ORDER SUMMARY</h3>
+      <div id="checkoutSummaryItems"></div>
+      <div class="summary-row"><span>Subtotal</span><span id="chSubtotal">0 EGP</span></div>
+      <div class="summary-row"><span>Shipping</span><span>50 EGP</span></div>
+      <div class="summary-row total"><span>TOTAL</span><span id="chTotal">0 EGP</span></div>
+    </div>
+    <button class="btn-red" style="width:100%;padding:1rem;font-family:'Bebas Neue',cursive;font-size:1.35rem;letter-spacing:0.15em;border:none;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))" onclick="placeOrder()">PLACE ORDER</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="modal-bg" id="successModal">
+  <div class="success-modal">
+    <div class="success-icon">✓</div>
+    <h2>ORDER PLACED!</h2>
+    <p>Confirmed. Our team will call you shortly to arrange delivery.</p>
+    <div class="order-num" id="orderNum">ALT-00000</div>
+    <div style="margin-top:1.75rem"><button class="btn-red" onclick="closeSuccess()" style="border:none;cursor:pointer;padding:0.9rem 2rem;font-family:'Bebas Neue',cursive;font-size:1.1rem;letter-spacing:0.15em;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))">CONTINUE SHOPPING</button></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo" onclick="window.scrollTo(0,0)">ALT<span>.</span></div>
+    <ul class="nav-links">
+      <li><a onclick="scrollToSection('shop')">Shop</a></li>
+      <li><a onclick="scrollToSection('nair')">ALT 2026</a></li>
+      <li><a>Collections</a></li>
+      <li><a onclick="scrollToSection('footer')">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="cart-btn" onclick="openCart()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        CART
+        <span class="cart-count" id="cartCountBadge">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-accent"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Summer Collection ALT 2026</div>
+    <h5 class="hero-title">
+      <span class="built">WELCOME TO</span>
+    </h5>
+    <h1 class="hero-title">
+    
+      <span class="different">ALT STORE</span>
+    </h1>
+    <p class="hero-sub">13 exclusive pieces from the NAIR Summer Collection 2026. Oversized cuts, premium fabrics, Cairo-made energy.</p>
+    <div class="hero-ctas">
+      <button class="btn-red" onclick="scrollToSection('shop')">SHOP THE DROP</button>
+      <button class="btn-outline" onclick="scrollToSection('ALT')">VIEW NAIR 2026</button>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span>ALT 2026</span><span class="dot">✦</span><span>ALT STORE</span><span class="dot">✦</span><span>SUMMER COLLECTION</span><span class="dot">✦</span><span>CAIRO STREETWEAR</span><span class="dot">✦</span><span>FREE DELIVERY OVER 1500 EGP</span><span class="dot">✦</span><span>CASH ON DELIVERY</span><span class="dot">✦</span>
+    <span>ALT 2026</span><span class="dot">✦</span><span>ALT STORE</span><span class="dot">✦</span><span>SUMMER COLLECTION</span><span class="dot">✦</span><span>CAIRO STREETWEAR</span><span class="dot">✦</span><span>FREE DELIVERY OVER 1500 EGP</span><span class="dot">✦</span><span>CASH ON DELIVERY</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- ALT BANNER -->
+<div class="nair-banner" id="nair">
+  <div class="nair-label">ALT <span>2026</span></div>
+  <div class="nair-sub">Summer Collection — Available Now in All 27 Governorates</div>
+</div>
+
+<!-- SHOP -->
+<div id="shop">
+<div class="section">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2rem;flex-wrap:gap">
+    <div>
+      <div class="section-label">Summer Drop</div>
+      <h2 class="section-title">ALL <span>PRODUCTS</span></h2>
+    </div>
+    <div style="display:flex;gap:0.5rem;color:var(--silver);font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;letter-spacing:0.1em;align-items:center">
+      <span id="productCount">13 ITEMS</span>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterProducts('all',this)">ALL</button>
+    <button class="filter-btn" onclick="filterProducts('T-Shirt',this)">T-SHIRTS</button>
+    <button class="filter-btn" onclick="filterProducts('Polo',this)">POLO</button>
+    <button class="filter-btn" onclick="filterProducts('stripe',this)">STRIPES</button>
+    <button class="filter-btn" onclick="filterProducts('new',this)">NEW IN</button>
+    <button class="filter-btn" onclick="filterProducts('sale',this)">SALE</button>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div style="font-family:'Bebas Neue',cursive;font-size:2.2rem;letter-spacing:0.15em;margin-bottom:0.5rem">ALT<span style="color:var(--red)">.</span></div>
+        <p>Dakahlia's streetwear brand. Built different. ALT Summer 2026 collection — now shipping across Egypt.</p>
+      
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><a>T-Shirts</a></li>
+          <li><a>Polo Shirts</a></li>
+          <li><a>Stripe Series</a></li>
+          <li><a>ALT 2026</a></li>
+          <li><a>Sale</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Help</h4>
+        <ul>
+          <li><a>Sizing Guide</a></li>
+          <li><a>Track Order</a></li>
+          <li><a>Returns Policy</a></li>
+          <li><a>Shipping Info</a></li>
+          <li><a>FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a>📧 altstore.eg</a></li>
+          <li><a>📱 01024524157</a></li>
+          <li><a>📍 Dakahlia, Egypt</a></li>
+          <li><a>⏰ Sun–Thu 10am–6pm</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 ALT STORE — Collection 2026. All rights reserved.</div>
+      <div style="color:rgba(192,192,192,0.4);font-size:0.75rem">Privacy · Terms</div>
+    </div>
+  </div>
+</footer>
+    <script src="script.js"></script>
+</body>
+</html>
